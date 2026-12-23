@@ -21,6 +21,11 @@ st.markdown("""
     section[data-testid="stSidebar"] h1,
     section[data-testid="stSidebar"] h2,
     section[data-testid="stSidebar"] h3 { color: #f8fafc !important; }
+    section[data-testid="stSidebar"] code {
+        background-color: #334155 !important;
+        color: #f8fafc !important;
+        border: 1px solid #64748b;
+    }
 
     .main { background-color: #f8fafc; }
 
@@ -51,7 +56,7 @@ st.markdown("""
         text-align: center;
     }
 
-    label { font-weight: 500 !important; color: #374151 !important; }
+    label { font-weight: 500 !important; }
 
     .section-title {
         font-size: 13px;
@@ -213,7 +218,7 @@ with st.sidebar:
 # ── Header ────────────────────────────────────────────────────────
 st.markdown("""
 <div style='padding:28px 0 12px 0'>
-    <h1 style='margin:0;font-size:32px;font-weight:800;color:#0f172a'>
+    <h1 style='margin:0;font-size:32px;font-weight:800'>
         🫀 CardioRisk AI
     </h1>
     <p style='margin:4px 0 0 0;color:#64748b;font-size:16px'>
