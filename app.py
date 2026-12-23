@@ -159,18 +159,22 @@ def preprocess_df(df_raw: pd.DataFrame) -> pd.DataFrame:
     return X_scaled_df[selected_features]
 
 
+def calibrated_proba(X: pd.DataFrame) -> np.ndarray:
+    fold_probs = []
+    for fold in model.calibrated_classifiers_:
+        raw = fold.estimator.predict_proba(X)[:, 1]
+        cal = fold.calibrators[0]
+        fold_probs.append(1.0 / (1.0 + np.exp(cal.a_ * raw + cal.b_)))
+    return np.mean(fold_probs, axis=0)
+
+
 def predict_df(df_raw: pd.DataFrame):
     required = ["Age", "Gender", "Heart rate", "Systolic blood pressure",
                 "Diastolic blood pressure", "Blood sugar", "CK-MB", "Troponin"]
     if df_raw[required].apply(pd.to_numeric, errors="coerce").isna().any().any():
         raise ValueError("Incomplete records: all eight predictors are required.")
     X_rfe = preprocess_df(df_raw)
-    proba = model.predict_proba(X_rfe)
-    if hasattr(model, "classes_") and 1 in list(model.classes_):
-        pos_idx = list(model.classes_).index(1)
-    else:
-        pos_idx = proba.shape[1] - 1
-    pos_proba = proba[:, pos_idx]
+    pos_proba = calibrated_proba(X_rfe)
     y_pred    = (pos_proba >= 0.5).astype(int)
     return y_pred, pos_proba
 
