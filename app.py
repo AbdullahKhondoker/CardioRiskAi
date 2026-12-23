@@ -160,6 +160,10 @@ def preprocess_df(df_raw: pd.DataFrame) -> pd.DataFrame:
 
 
 def predict_df(df_raw: pd.DataFrame):
+    required = ["Age", "Gender", "Heart rate", "Systolic blood pressure",
+                "Diastolic blood pressure", "Blood sugar", "CK-MB", "Troponin"]
+    if df_raw[required].apply(pd.to_numeric, errors="coerce").isna().any().any():
+        raise ValueError("Incomplete records: all eight predictors are required.")
     X_rfe = preprocess_df(df_raw)
     proba = model.predict_proba(X_rfe)
     if hasattr(model, "classes_") and 1 in list(model.classes_):
@@ -257,12 +261,12 @@ with tab1:
                 unsafe_allow_html=True)
     c6, c7, c8 = st.columns(3)
     with c6:
-        blood_sugar = st.number_input("Blood Sugar (mmol/L)",
-                                       min_value=0.0, max_value=30.0,
-                                       value=5.5, step=0.1)
+        blood_sugar = st.number_input("Blood Sugar (mg/dL)",
+                                       min_value=20.0, max_value=600.0,
+                                       value=100.0, step=1.0)
     with c7:
-        ckmb = st.number_input("CK-MB (U/L)",
-                                min_value=0.0, max_value=100.0,
+        ckmb = st.number_input("CK-MB (ng/mL)",
+                                min_value=0.0, max_value=300.0,
                                 value=1.0, step=0.1)
     with c8:
         troponin = st.number_input(
